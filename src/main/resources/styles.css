@@ -1,0 +1,13 @@
+.root { -fx-font-family: "Segoe UI", Arial; -fx-background-color: #f4f1e8; }
+.button { -fx-background-color: #2f6b4f; -fx-text-fill: white; -fx-background-radius: 6; -fx-cursor: hand; }
+.button:hover { -fx-background-color: #3f8a66; }
+.text-field, .combo-box, .date-picker { -fx-border-color: #8fb7a3; -fx-border-radius: 4; }
+.label { -fx-text-fill: #2b3a33; }
+.table-view .column-header { -fx-background-color: #2f6b4f; }
+.table-view .column-header .label { -fx-text-fill: white; -fx-font-weight: bold; }
+.indicadores { -fx-background-color: #2f6b4f; }
+.indicadores .label { -fx-text-fill: white; -fx-font-weight: bold; }
+
+.fila-reservada  { -fx-background-color: #fff3c4; }
+.fila-estadia    { -fx-background-color: #cfe8d9; }
+.fila-finalizada { -fx-background-color: #d9d9d9; -fx-opacity: 0.8; }

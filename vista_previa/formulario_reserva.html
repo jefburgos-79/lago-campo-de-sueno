@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lago Campo de Sueño - Nueva reserva (vista previa)</title>
+<style>
+:root{--text-primary:#2b3a33;--text-secondary:#5a6b62;--text-muted:#8a978f;--text-danger:#a32d2d;--bg-warning:#fff3c4;--text-warning:#7a5a00;--border:#c9d6ce;--surface-2:#ffffff;--bg-neutral:#f4f1e8;--radius:8px}
+body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f1e8;color:var(--text-primary);max-width:420px;margin:0 auto;padding:16px}
+input,select{height:36px;border:1px solid var(--border);border-radius:var(--radius);padding:0 8px;font-size:14px;background:#fff;box-sizing:border-box}
+button{height:40px;border:0;border-radius:var(--radius);background:#2f6b4f;color:#fff;font-size:15px;cursor:pointer}
+button:hover{background:#3f8a66}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.f label{font-size:13px;color:var(--text-secondary);display:block;margin:0 0 3px}
+.f input,.f select{width:100%}
+.full{grid-column:1/-1}
+.off{opacity:.45}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--border)}
+.tag{font-size:12px;padding:2px 8px;border-radius:var(--radius);background:var(--bg-warning);color:var(--text-warning)}
+</style>
+</head>
+<body>
+<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+<div style="font-weight:600;margin-bottom:10px">Lago Campo de Sueño · Nueva reserva</div>
+<div class="f">
+<div class="full"><label>Tipo de reserva</label><select id="tipo"><option value="">Elegir tipo</option><option value="CAR">Sitio de carpa</option><option value="CAB">Cabaña</option><option value="ROD">Casa rodante</option></select></div>
+<div><label>Código</label><input id="cod" placeholder="CAB-0012"></div>
+<div><label>Fecha de llegada</label><input id="fec" type="date" value="2027-01-15"></div>
+<div><label>Noches (1 a 30)</label><input id="noc" type="number" value="2"></div>
+<div><label>Personas (1 a 10)</label><input id="per" type="number" value="2"></div>
+<div><label>RUT del huésped</label><input id="rut" placeholder="12345678-5"></div>
+<div><label>Teléfono</label><input id="tel" placeholder="912345678"></div>
+<div class="full"><label>Nombre completo</label><input id="nom" placeholder="Camila Rojas Soto"></div>
+<div id="gCAR" class="off"><label>Carpas (1 a 3)</label><input id="carp" type="number" value="1" disabled></div>
+<div id="gCAR2" class="off"><label>Electricidad</label><select id="ele" disabled><option value="0">No</option><option value="1">Sí</option></select></div>
+<div id="gCAB" class="off"><label>Dormitorios (1 a 3)</label><input id="dor" type="number" value="1" disabled></div>
+<div id="gCAB2" class="off"><label>Tinaja</label><select id="tin" disabled><option value="0">No</option><option value="1">Sí</option></select></div>
+<div id="gROD" class="off"><label>Largo en m (3 a 12)</label><input id="lar" type="number" value="6" disabled></div>
+<div id="gROD2" class="off"><label>Conexión</label><select id="con" disabled><option value="0">Básica</option><option value="1">Completa</option></select></div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+<span style="font-size:13px;color:var(--text-secondary)">Valor estimado</span><span id="val" style="font-weight:600;font-size:18px">$0</span></div>
+<div id="err" style="font-size:13px;color:var(--text-danger);min-height:18px;margin:8px 0"></div>
+<button id="gua" style="width:100%">Guardar reserva</button>
+</div>
+<div style="margin-top:12px;font-size:13px;color:var(--text-secondary)">Reservas guardadas en esta vista previa (no se envían a la base de datos)</div>
+<div id="lista" style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:4px 12px;margin-top:6px;font-size:13px;color:var(--text-muted)">Aún no hay reservas</div>
+<script>
+const $=id=>document.getElementById(id);
+const ids={CAR:['gCAR','gCAR2'],CAB:['gCAB','gCAB2'],ROD:['gROD','gROD2']};
+const ctl={gCAR:'carp',gCAR2:'ele',gCAB:'dor',gCAB2:'tin',gROD:'lar',gROD2:'con'};
+const nombres={CAR:'Sitio de carpa',CAB:'Cabaña',ROD:'Casa rodante'};
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-CL');
+function valor(){const t=$('tipo').value,n=+$('noc').value||0;
+if(t==='CAR')return n*((+$('carp').value||0)*7000+($('ele').value==='1'?3000:0));
+if(t==='CAB')return n*(30000+10000*((+$('dor').value||1)-1))+($('tin').value==='1'?25000:0);
+if(t==='ROD')return n*(18000+($('con').value==='1'?4000:0));return 0}
+function refrescar(){const t=$('tipo').value;
+Object.entries(ids).forEach(([k,g])=>g.forEach(x=>{const on=k===t;$(x).classList.toggle('off',!on);$(ctl[x]).disabled=!on}));
+if(t)$('cod').placeholder=t+'-0001';
+$('val').textContent=fmt(valor())}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{$('err').textContent='';refrescar()}));
+function dvOk(r){const[c,d]=r.split('-');let s=0,f=2;for(let i=c.length-1;i>=0;i--){s+=(+c[i])*f;f=f===7?2:f+1}
+const x=11-(s%11);return d===(x===11?'0':x===10?'K':String(x))}
+function rango(v,a,b,n){return(Number.isInteger(v)&&v>=a&&v<=b)?null:n+' debe estar entre '+a+' y '+b+'.'}
+$('gua').onclick=()=>{const t=$('tipo').value;const cod=$('cod').value.trim().toUpperCase();const rut=$('rut').value.trim().toUpperCase();
+let e=null;
+if(!t)e='Debe elegir el tipo de reserva.';
+else if(!new RegExp('^'+t+'-\\d{4}$').test(cod))e='El código debe tener el formato '+t+'-0001.';
+else if(!$('fec').value)e='La fecha de llegada es obligatoria.';
+else e=rango(+$('noc').value,1,30,'Noches')||rango(+$('per').value,1,10,'Personas');
+if(!e&&!/^\d{7,8}-[\dK]$/.test(rut))e='El RUT no tiene el formato correcto. Ejemplo: 12345678-5';
+if(!e&&!dvOk(rut))e='El dígito verificador del RUT no es válido.';
+if(!e&&!/^\d{9}$/.test($('tel').value.trim()))e='El teléfono debe tener 9 dígitos.';
+if(!e&&!$('nom').value.trim())e='El campo Nombre completo es obligatorio.';
+if(!e&&t==='CAR')e=rango(+$('carp').value,1,3,'Cantidad de carpas');
+if(!e&&t==='CAB')e=rango(+$('dor').value,1,3,'Dormitorios');
+if(!e&&t==='ROD')e=rango(+$('lar').value,3,12,'Largo del vehículo');
+if(e){$('err').textContent=e;return}
+const l=$('lista');if(l.dataset.v!=='1'){l.innerHTML='';l.dataset.v='1';l.style.color='var(--text-primary)'}
+const d=document.createElement('div');d.className='row';
+const a=document.createElement('span');a.textContent=cod+' · '+nombres[t]+' · '+$('nom').value.trim();
+const b=document.createElement('span');b.innerHTML='<span class="tag">Reservada</span> ';b.append(fmt(valor()));
+d.append(a,b);l.append(d);$('err').textContent='';$('cod').value=''}
+refrescar()
+</script>
+</body>
+</html>
